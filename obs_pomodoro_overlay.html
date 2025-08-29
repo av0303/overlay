@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBS Overlay</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: transparent;
+      text-align: center;
+      text-shadow: 2px 2px 4px black;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .datetime {
+      font-size: 2em;
+      margin-top: 20px;
+    }
+    .datetime div {
+      text-transform: uppercase;
+    }
+    .stopwatch {
+      font-size: 4em;
+      margin-bottom: 40px;
+    }
+    .controls button {
+      margin: 0 10px;
+      padding: 10px 20px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      text-shadow: 1px 1px 3px black;
+    }
+    .controls button:hover {
+      background: rgba(255,255,255,0.4);
+    }
+  </style>
+</head>
+<body>
+  <!-- Date and Time Overlay -->
+  <div class="datetime">
+    <div id="date"></div>
+    <div id="time"></div>
+  </div>
+
+  <!-- Stopwatch at Bottom -->
+  <div>
+    <div class="stopwatch" id="stopwatch">00:00:00</div>
+    <div class="controls">
+      <button onclick="startStopwatch()">Start</button>
+      <button onclick="pauseStopwatch()">Pause</button>
+      <button onclick="resetStopwatch()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    // Date and Time updater
+    function updateDateTime() {
+      const now = new Date();
+      document.getElementById('time').textContent = now.toLocaleTimeString().toUpperCase();
+      document.getElementById('date').textContent = now.toDateString().toUpperCase();
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Stopwatch
+    let stopwatchInterval = null;
+    let elapsedSeconds = 0;
+
+    function renderStopwatch() {
+      let hours = Math.floor(elapsedSeconds / 3600);
+      let minutes = Math.floor((elapsedSeconds % 3600) / 60);
+      let seconds = elapsedSeconds % 60;
+      document.getElementById('stopwatch').textContent =
+        `${hours.toString().padStart(2,'0')}:${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+    }
+
+    function tickStopwatch() {
+      elapsedSeconds++;
+      renderStopwatch();
+    }
+
+    function startStopwatch() {
+      if (!stopwatchInterval) {
+        stopwatchInterval = setInterval(tickStopwatch, 1000);
+      }
+    }
+
+    function pauseStopwatch() {
+      clearInterval(stopwatchInterval);
+      stopwatchInterval = null;
+    }
+
+    function resetStopwatch() {
+      pauseStopwatch();
+      elapsedSeconds = 0;
+      renderStopwatch();
+    }
+
+    renderStopwatch();
+  </script>
+</body>
+</html>
